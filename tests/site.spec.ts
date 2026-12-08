@@ -83,6 +83,37 @@ test("favoritos, carrinho, subtotal e persistência", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
 });
+for (const width of [390, 1440]) {
+  test(`botões de orçamento ficam parados em ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const abrir = page.getByRole("button", {
+      name: "Abrir orçamento com 0 itens",
+    });
+    const solicitar = page.getByRole("button", {
+      name: "Solicitar meu orçamento",
+      exact: true,
+    });
+
+    for (const button of [abrir, solicitar]) {
+      await expect(button).toHaveCSS("animation-name", "none");
+      await expect(button).toHaveCSS("transform", "none");
+      await button.hover();
+      await expect(button).toHaveCSS("animation-name", "none");
+      await expect(button).toHaveCSS("transform", "none");
+      for (const pseudo of ["::before", "::after"]) {
+        const animation = await button.evaluate(
+          (el, part) => getComputedStyle(el, part).animationName,
+          pseudo,
+        );
+        expect(animation).toBe("none");
+      }
+    }
+    await abrir.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+}
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   test(
     "layout, imagem e navegação em " + width + "px",
