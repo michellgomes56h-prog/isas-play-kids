@@ -11,7 +11,7 @@ on:
       - 'tests/**'
       - '*.json'
       - '*.mjs'
-      - 'package-lock.json'
+      - '.github/workflows/qualidade.yml'
   workflow_dispatch:
 
 permissions:
@@ -29,9 +29,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Instalar dependências
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: npm ci
       - name: Lint
         run: npm run lint
       - name: Build de produção
